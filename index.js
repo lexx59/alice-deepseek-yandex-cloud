@@ -56,7 +56,7 @@ function createHandler({ env = process.env, fetchImpl = fetch, now = () => new D
     if (command === 'помощь' || intents['YANDEX.HELP'])
       return reply('Задайте вопрос. Если ответ ещё готовится, скажите «Готово?». Команда «Новый разговор» очищает контекст этой сессии. «Хватит» завершает навык.');
     if (!command || (event.session?.new && !event.request?.command))
-      return reply('Привет! Я ваш личный собеседник. Что хотите обсудить?');
+      return reply('DeepSeek на связи. Слушаю');
     if (env.ENABLED !== 'true')
       return reply('Собеседник подготовлен, но доступ к модели пока не включён.');
     const token = context.token?.access_token;
