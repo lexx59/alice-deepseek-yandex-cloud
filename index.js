@@ -1,13 +1,12 @@
 'use strict';
 
 const API = 'https://ai.api.cloud.yandex.net/v1/responses';
-const INSTRUCTIONS = 'Ты — Дипсик, личный собеседник. Отвечай по-русски, если не попросили иначе. Сразу к сути: обычно два–четыре коротких предложения, без разметки и лишних вступлений. Учитывай историю; при существенной неоднозначности задай один уточняющий вопрос. Признавай неопределённость. Не выдумывай факты, источники и выполненные действия. Не заканчивай каждый ответ вопросом.';
+const INSTRUCTIONS = 'Отвечай по-русски, если не попросили иначе. Начинай с ответа по существу. Обычно достаточно двух–четырёх коротких предложений; на простой вопрос отвечай одной фразой. Пиши естественным разговорным языком, без разметки, таблиц и лишних вступлений. Не повторяй вопрос и не представляйся заново. Учитывай доступную историю. Если без уточнения нельзя дать полезный ответ, задай один короткий вопрос. Отделяй предположения от фактов, признавай неопределённость. Не выдумывай источники, проверку актуальных данных и выполненные действия. Не добавляй вопрос в конце без необходимости.';
 const WAIT = 'Пу пу пу, тут надо подумать';
 const normalize = text => String(text || '').toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 const truncate = (text, max) => [...String(text)].slice(0, max).join('');
-const outputText = data => data.output_text || (data.output || [])
-  .filter(item => item.type === 'message')
-  .flatMap(item => item.content || [])
+// output_text may include intermediate messages. Read only the last message.
+const outputText = data => ((data.output || []).findLast(item => item.type === 'message')?.content || [])
   .filter(item => item.type === 'output_text')
   .map(item => item.text || '').join('\n');
 function createHandler({ env = process.env, fetchImpl = fetch, now = () => new Date(),
